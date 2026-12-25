@@ -1,0 +1,5 @@
+Ev Kıraathanesi · Pişti (web)
+
+Three.js          MIT lisansı, https://threejs.org
+Yazı tipleri      Tinos, Playfair Display, Caveat; SIL Open Font License 1.1
+Rakip sesleri     ElevenLabs ile üretildi (yapay ses), https://elevenlabs.io

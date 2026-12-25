@@ -1,0 +1,75 @@
+/// 101 masasında rakiplerin lafları.
+enum OkeyLines {
+    typealias Line = TableTalk.Line
+
+    static let handStart = [
+        Line("Hadi hayırlısı, taşlar güzel gelsin."), Line("Bir çay daha söyleyin, bu el uzun sürecek."),
+        Line("Okey bana gelsin de gerisi mühim değil."),
+    ]
+    static let thinking = [
+        Line("Hmm... Dur bakayım...", "Hımm"), Line("Ne atsam, ne atsam? Atsam olmuyor, tutsam olmuyor.", "Hımm"),
+        Line("Bir taş, bir taş gelse açacağım, inan ki.", "Hımm"), Line("Acele yok, taş kaçmıyor ya.", "Hımm"),
+        Line("Bu taşı atarsam arkamdan konuşursunuz siz.", "Hımm"), Line("Allah'ım bir okey, başka bir şey istemem.", "Hımm"),
+    ]
+    static let opened = [
+        Line("Açtım, buyurun! Taşınız varsa işleyin.", "Açtım!"), Line("Oh be, açtık sonunda, içime oturmuştu.", "Oh be!"),
+        Line("Serdim önüme, bakın bakın, gözünüz gönlünüz açılsın.", "Açtım!"),
+    ]
+    static let openedPairs = [
+        Line("Çiftten açtım! Herkes seri peşinde, ben çift.", "Çift!"), Line("Çifte gittim, cesaret ister bu işler.", "Çift!"),
+        Line("Beş çift, on taş, buyurun sayın!", "Çift!"),
+    ]
+    static let othersOpened = [
+        Line("Eyvah, elimde koca koca taşlar kaldı.", "Eyvah!"), Line("Vay anasını, ne ara topladın onu sen?", "Vay be!"),
+        Line("Açtı yine bu, taşları okuyor mu ne?", "Vay!"),
+    ]
+    static let youOpened = [
+        Line("Ooo, usta açtı! Eline sağlık.", "Ooo!"), Line("Nihayet açtın, biz de uyuyakaldın sandık.", "Helal!"),
+        Line("Helal olsun, güzel taşlar gelmiş sana.", "Helal!"),
+    ]
+    static let tookDiscard = [
+        Line("Tam aradığım taş! Eyvallah komşu, çayın benden.", "Eyvallah!"), Line("Bunu bana attın ya, sana bir ömür dua ederim.", "Eyvallah!"),
+        Line("Sağ olasın, iki saattir bunu bekliyordum.", "Eyvallah!"),
+    ]
+    static let myDiscardTaken = [
+        Line("Tüh, vermeseydim keşke!", "Tüh!"), Line("Vay, onu mu bekliyordun? Bilsem yutardım o taşı.", "Tüh!"),
+        Line("Hay ben bu elin... Göz göre göre verdim.", "Hay aksi!"),
+    ]
+    static let foul = [
+        Line("Tüh, işlekmiş! Gözlük takma zamanı gelmiş.", "Tüh!"), Line("Mecburen attım, elimde başka taş mı vardı?", "Of!"),
+        Line("Yaz yüz biri yaz, zaten batmışız.", "Of of!"),
+    ]
+    static let youFouled = [
+        Line("İşlek attın ustam, yaz oraya yüz biri!", "Hah hah!"), Line("Hop hop, masaya bak masaya! Cezayı yedin.", "Hop!"),
+        Line("Bu ikramını unutmam, sağ olasın.", "Hah hah!"),
+    ]
+    static let youReturned = [
+        Line("Aldın, geri koydun. Bakkal mı burası? Yüz bir!", "Yaz!"), Line("Olmaz öyle deneme yanılma, ceza var ceza.", "Hop!"),
+        Line("Taş dediğin alınınca kullanılır ustam, yaz yüz biri.", "Yaz!"),
+    ]
+    static let won = [
+        Line("Bitti! Geçmiş olsun arkadaşlar.", "Bitti!"), Line("Hadi yazın bakalım, elinizde ne kaldıysa sayın.", "Bitti!"),
+        Line("El benim, çaylar sizden! Benimki açık olsun.", "Hah hah!"),
+    ]
+    static let wonBig = [
+        Line("Vurdum mu böyle vururum! Yazboza sığmaz bu ceza!", "Al sana!"), Line("Böyle bitişi kahvenin duvarına asarlar!", "Hah hah!"),
+        Line("Size acıyorum ama kural kural, yazın çift çift!", "Hah hah!"),
+    ]
+    static let lost = [
+        Line("Tüh, bir taş kalmıştı, bir taş!", "Tüh!"), Line("Hay aksi, elimde patladı koca koca taşlar.", "Hay aksi!"),
+        Line("Of of, açamadan bitti ya, bu nasıl kader?", "Of of!"), Line("Bu el sayılmaz desem, sayarsınız siz.", "Of!"),
+        Line("Taşlar bana küs, başka açıklaması yok.", "Of!"), Line("Olsun, son gülen iyi güler.", "Of!"),
+    ]
+    static let ranOut = [
+        Line("Taş da bitti, iyi mi? Sayın bakalım elinizi.", "Of!"), Line("Ortada taş kalmadı, herkes hesabını versin.", "Of!"),
+        Line("Kimse bitemedi, hepimize geçmiş olsun.", "Of!"),
+    ]
+    static let fewTiles = [
+        Line("Taş azaldı, elini açan açsın, sonra ağlamak yok."), Line("Açamadım gitti, bu el bana yaramadı.", "Of!"),
+        Line("Beş taş kaldı kalmadı, kalbim dayanmıyor.", "Of!"),
+    ]
+    static let waiting = [
+        Line("Hadi ustam, çay soğudu, ikinciyi söyledik.", "Hadi!"), Line("Sıra sende ha! Taşlar çiçek açtı beklemekten.", "Hadi ama!"),
+        Line("Bu kadar düşünsem üniversiteyi bitirirdim.", "Hadi!"),
+    ]
+}

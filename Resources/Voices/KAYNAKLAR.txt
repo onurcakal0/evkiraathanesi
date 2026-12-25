@@ -1,0 +1,4 @@
+Rakiplerin sesleri ElevenLabs ile üretildi (eleven_v4, yapay ses). elevenlabs.io
+  Elif: Zeynep - Graceful and Warm   Kemal: Resul Demir - Casual   Murat: Cembatur - Natural & Engaging
+Kullanım hakkı, üretildiği andaki ElevenLabs planının koşullarına bağlıdır.
+Yeniden üretmek için: Tools/sesler.py
