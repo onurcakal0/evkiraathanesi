@@ -39,11 +39,12 @@ export interface Settings {
   face: Face;
   volume: number;
   voices: boolean;
-  target: number;
+  /** Rakipler kahve argosuyla konuşsun mu. */
+  argo: boolean;
 }
 
 export const DEFAULTS: Settings = {
-  felt: "green", wood: "walnut", pattern: "classic", back: "red", face: "classic", volume: 0.8, voices: true, target: 101,
+  felt: "green", wood: "walnut", pattern: "classic", back: "red", face: "classic", volume: 0.8, voices: true, argo: true,
 };
 
 export const find = <T extends Option>(options: readonly T[], id: string): T => options.find((o) => o.id === id) ?? options[0]!;
@@ -52,7 +53,7 @@ const KEY = "ev-kiraathanesi";
 
 export function loadSettings(): Settings {
   try {
-    // Itch.io çerçevesinde depolama kapalı olabilir; o zaman varsayılanlarla devam edilir.
+    // Gizli sekmede depolama kapalı olabilir; o zaman varsayılanlarla devam edilir.
     return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
   } catch {
     return { ...DEFAULTS };

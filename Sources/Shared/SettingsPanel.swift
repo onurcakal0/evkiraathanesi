@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SettingsPanel: View {
+    @AppStorage(TableTalk.argoKey) private var isArgoOn = true
     @Binding var appearance: Appearance
     @Binding var volume: Double
     @Binding var voices: Bool
@@ -46,6 +47,9 @@ struct SettingsPanel: View {
                         .accessibilityLabel("Ses düzeyi")
                     }
                     Toggle("Rakipler sesli konuşsun", isOn: $voices)
+                        .font(.system(size: 13))
+                        .toggleStyle(.checkbox)
+                    Toggle("Kahve argosu olsun", isOn: $isArgoOn)
                         .font(.system(size: 13))
                         .toggleStyle(.checkbox)
                     Button("Görünümü Sıfırla") { appearance = Appearance() }

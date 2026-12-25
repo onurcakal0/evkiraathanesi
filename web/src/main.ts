@@ -1,38 +1,72 @@
 import { loadSettings } from "./appearance";
-import { Game } from "./game";
-import { TableScene } from "./scene";
+import { Deps, Game } from "./game";
+import { Wallet } from "./kantin";
+import { Connection, OkeyState, PistiState, State } from "./net";
+import { OkeyGame } from "./okeyGame";
+import { OkeyScene } from "./okeyScene";
+import { PistiGame } from "./pistiGame";
+import { PistiScene } from "./pistiScene";
 import { Sound } from "./sound";
 import { TableTalk } from "./talk";
 import { T } from "./text";
-import { UI } from "./ui";
+import { Page, UI } from "./ui";
+
+declare global { interface Window { KIRAATHANE: Page } }
 
 async function main(): Promise<void> {
-  const host = document.getElementById("table")!, root = document.getElementById("ui")!;
+  const page = window.KIRAATHANE, host = document.getElementById("table")!, root = document.getElementById("ui")!;
+  const fail = (text: string) => root.append(Object.assign(document.createElement("p"), { className: "fatal", textContent: text }));
+  if (!("io" in window)) return fail(T.noScript);
   // Kartlar canvas'a çizildiği için yazı tipleri önce yüklenmelidir; olmazsa sistem yazı tipi kullanılır.
   await Promise.allSettled(['700 20px "Tinos"', '700 20px "Playfair Display"', '900 20px "Playfair Display"', '700 20px "Caveat"']
     .map((font) => document.fonts.load(font, "AKğış")));
 
-  const settings = loadSettings();
-  let table: TableScene;
-  try {
-    table = new TableScene(host, settings);
-  } catch {
-    root.append(Object.assign(document.createElement("p"), { className: "fatal", textContent: T.noWebGL }));
-    return;
-  }
-  const sound = new Sound(settings.volume);
-  const ui = new UI(root, host, table, sound, settings);
+  const settings = loadSettings(), wallet = new Wallet(), sound = new Sound(settings.volume);
+  const ui = new UI(root, host, page, sound, settings, wallet);
   const talk = new TableTalk(sound, ui.bubble);
   talk.voicesOn = settings.voices;
-  ui.onVoices = (on) => { talk.voicesOn = on; };
-  const game = new Game(table, sound, talk, settings, () => ui.refresh());
-  ui.game = game;
-  table.showSheet(game.state.sheet);
+  talk.argoOn = settings.argo;
+  ui.talk = talk;
+
+  let game: Game | null = null;
+  const link: Connection = new Connection(page.kod, {
+    state: (s) => {
+      if (s.oyun !== page.oyun) return location.reload(); // masada oyun değişti: öteki masa kurulur
+      if (game) return game.receive(s);
+      try {
+        game = build(s);
+      } catch (error) {
+        console.error(error);
+        return fail(T.noWebGL);
+      }
+      ui.game = game;
+      game.start(s);
+      document.body.classList.add("ready");
+    },
+    moment: (m) => game?.moment(m),
+    link: (isUp) => ui.linked(isUp),
+    needName: (message) => {
+      // Masayı kuranın adı biliniyorsa yeniden sorulmaz.
+      if (page.tek) ui.sit(T.you);
+      else if (page.kuran && message === null && ui.savedName) ui.sit(ui.savedName);
+      else ui.askName(message);
+    },
+    closed: (message) => ui.closed(message),
+  });
+  ui.link = link;
   ui.refresh();
-  document.body.classList.add("ready");
+
+  function build(s: State): Game {
+    const deps: Deps = {
+      host, settings, sound, talk, link, wallet,
+      changed: () => ui.refresh(), toast: (text) => ui.toast(text), announce: (a) => ui.announce(a), isAtTable: () => ui.isAtTable,
+    };
+    return (s.oyun === "pisti" ? new PistiGame(deps, new PistiScene(host, settings), s as PistiState)
+      : new OkeyGame(deps, new OkeyScene(host, settings), s as OkeyState)) as unknown as Game;
+  }
 
   // Yalnızca yerel geliştirmede: tarayıcı testleri masaya buradan bakar.
-  if (location.hostname === "localhost") Object.assign(window, { pisti: { game, table, talk } });
+  if (["localhost", "127.0.0.1"].includes(location.hostname)) Object.assign(window, { masa: { get game() { return game; }, talk, wallet, ui, link, sound } });
 }
 
 void main();

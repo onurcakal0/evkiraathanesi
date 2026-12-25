@@ -14,6 +14,8 @@ enum Muhabbet {
         Line("Çaycı beni görünce demliği tazeliyor, sağ olsun.", by: "Murat"),
         Line("Bu kahvenin çayı başka, evde aynısını yapamıyorum.", by: "Elif"),
         Line("Bırakın şu telefonları da iki laf edelim.", by: "Elif"),
+        Line("Ulan bu çay da çay değil, bulaşık suyu.", by: "Kemal", argo: true),
+        Line("Kapatın lan şu televizyonu, kafam şişti.", by: "Murat", argo: true),
     ]
 
     /// Rakiplerin karşılıklı konuşmaları.
@@ -32,6 +34,11 @@ enum Muhabbet {
          Line("Süpürge sana daha çok yakışır Kemal.", by: "Elif")],
         [Line("Dünkü maçı gördünüz mü?", by: "Kemal"),
          Line("Görmez olaydım, doksan dakika tansiyon ölçtüm.", by: "Murat")],
+        [Line("Lan Kemal, çayımı sen mi içtin?", by: "Murat", argo: true),
+         Line("Şerefsizim ben değilim abi!", by: "Kemal", argo: true),
+         Line("Ağzında çay, bir de yemin ediyor.", by: "Elif", argo: true)],
+        [Line("Böyle elin ben taa... neyse, masada hanım var.", by: "Kemal", argo: true),
+         Line("Çekinme Kemal, ben senden beter söverim.", by: "Elif", argo: true)],
     ]
 
     /// Oyuncu masaya çay ısmarlayınca.

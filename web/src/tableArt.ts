@@ -89,7 +89,8 @@ export interface Sheet {
   /** Oynanan elde o ana kadar yazılan pişti puanları. */
   live: number[] | null;
   totals: number[];
-  winner: number | null;
+  /** Oyun bitince yuvarlak içine alınan sütunlar. */
+  winners: number[];
 }
 
 export const PAPER_W = 900, PAPER_H = 1120;
@@ -150,11 +151,11 @@ export function paper(sheet: Sheet, bold = false): HTMLCanvasElement {
     line(112, 40, W - 40, pen, 4);
     write("=", 66, 66, 62, red);
     sheet.totals.forEach((v, i) => write(String(v), x(i), 64, 66, pen));
-    if (sheet.winner !== null) {
+    for (const winner of sheet.winners) {
       ctx.strokeStyle = red;
       ctx.lineWidth = 6;
       ctx.beginPath();
-      ctx.ellipse(x(sheet.winner), 64, Math.min(100, column / 2 - 6), 46, 0, 0, 7);
+      ctx.ellipse(x(winner), 64, Math.min(100, column / 2 - 6), 46, 0, 0, 7);
       ctx.stroke();
     }
   }, bold ? 0.8 : 1);

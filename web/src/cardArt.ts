@@ -1,6 +1,6 @@
 import { BACKS, Face, find, Pattern } from "./appearance";
 import { Ctx, disc, render, rgb, roundRect, text } from "./canvas";
-import { Card, CLUBS, DIAMONDS, HEARTS, isRed, rankLabel, SPADES, Suit } from "./engine";
+import { Card, CLUBS, DIAMONDS, HEARTS, isRed, rankLabel, SPADES, Suit } from "./cards";
 
 // Kartlar çalışma anında çizilir; projede hiçbir resim dosyası yoktur.
 
@@ -299,6 +299,16 @@ function bust(ctx: Ctx, card: Card): void {
   }
 }
 
+/** Sekiz köşeli Selçuklu yıldızı. */
+export function starPath(ctx: Ctx, x: number, y: number, r: number): void {
+  const notch = (r * Math.cos(Math.PI / 4)) / Math.cos(Math.PI / 8);
+  for (let i = 0; i < 16; i++) {
+    const a = (i * Math.PI) / 8, q = i % 2 === 0 ? r : notch;
+    ctx.lineTo(x + q * Math.cos(a), y + q * Math.sin(a));
+  }
+  ctx.closePath();
+}
+
 export function cardBack(pattern: Pattern, colorId: string, scale = 1): HTMLCanvasElement {
   const color = find(BACKS, colorId);
   const base = rgb(color.hex), dark = rgb(color.dark), light = (a = 1) => rgb(0xf3d9b0, a);
@@ -336,15 +346,7 @@ export function cardBack(pattern: Pattern, colorId: string, scale = 1): HTMLCanv
       }
       for (const [r, c] of [[40, light()], [32, base], [14, light()]] as const) disc(ctx, 0, 0, r, c);
     } else if (pattern === "star") {
-      const star = (cx: number, cy: number, r: number) => {
-        const notch = (r * Math.cos(Math.PI / 4)) / Math.cos(Math.PI / 8);
-        ctx.beginPath();
-        for (let i = 0; i < 16; i++) {
-          const a = (i * Math.PI) / 8, q = i % 2 === 0 ? r : notch;
-          ctx.lineTo(cx + q * Math.cos(a), cy + q * Math.sin(a));
-        }
-        ctx.closePath();
-      };
+      const star = (cx: number, cy: number, r: number) => { ctx.beginPath(); starPath(ctx, cx, cy, r); };
       const step = 112;
       for (let row = -4; row <= 4; row++) {
         for (let col = -3; col <= 3; col++) {

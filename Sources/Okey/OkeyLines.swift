@@ -22,6 +22,7 @@ enum OkeyLines {
     static let othersOpened = [
         Line("Eyvah, elimde koca koca taşlar kaldı.", "Eyvah!"), Line("Vay anasını, ne ara topladın onu sen?", "Vay be!"),
         Line("Açtı yine bu, taşları okuyor mu ne?", "Vay!"),
+        Line("Ulan ne ara açtın, hile mi var bunda?", by: "Kemal", argo: true),
     ]
     static let youOpened = [
         Line("Ooo, usta açtı! Eline sağlık.", "Ooo!"), Line("Nihayet açtın, biz de uyuyakaldın sandık.", "Helal!"),
@@ -38,10 +39,14 @@ enum OkeyLines {
     static let foul = [
         Line("Tüh, işlekmiş! Gözlük takma zamanı gelmiş.", "Tüh!"), Line("Mecburen attım, elimde başka taş mı vardı?", "Of!"),
         Line("Yaz yüz biri yaz, zaten batmışız.", "Of of!"),
+        Line("Hay ben böyle taşın... tövbe estağfurullah!", by: "Kemal", argo: true),
+        Line("Ulan gözüm de kör olmuş, işlek attım.", by: "Murat", argo: true),
     ]
     static let youFouled = [
         Line("İşlek attın ustam, yaz oraya yüz biri!", "Hah hah!"), Line("Hop hop, masaya bak masaya! Cezayı yedin.", "Hop!"),
         Line("Bu ikramını unutmam, sağ olasın.", "Hah hah!"),
+        Line("İşlek attın lan, yaz yüz biri, yaz!", by: "Kemal", argo: true),
+        Line("Kör müsün canım, koca per orada duruyor!", by: "Elif", argo: true),
     ]
     static let youReturned = [
         Line("Aldın, geri koydun. Bakkal mı burası? Yüz bir!", "Yaz!"), Line("Olmaz öyle deneme yanılma, ceza var ceza.", "Hop!"),
@@ -50,6 +55,7 @@ enum OkeyLines {
     static let won = [
         Line("Bitti! Geçmiş olsun arkadaşlar.", "Bitti!"), Line("Hadi yazın bakalım, elinizde ne kaldıysa sayın.", "Bitti!"),
         Line("El benim, çaylar sizden! Benimki açık olsun.", "Hah hah!"),
+        Line("Bitti ulan! Kalkın, herkes evine!", by: "Kemal", argo: true),
     ]
     static let wonBig = [
         Line("Vurdum mu böyle vururum! Yazboza sığmaz bu ceza!", "Al sana!"), Line("Böyle bitişi kahvenin duvarına asarlar!", "Hah hah!"),
@@ -59,6 +65,9 @@ enum OkeyLines {
         Line("Tüh, bir taş kalmıştı, bir taş!", "Tüh!"), Line("Hay aksi, elimde patladı koca koca taşlar.", "Hay aksi!"),
         Line("Of of, açamadan bitti ya, bu nasıl kader?", "Of of!"), Line("Bu el sayılmaz desem, sayarsınız siz.", "Of!"),
         Line("Taşlar bana küs, başka açıklaması yok.", "Of!"), Line("Olsun, son gülen iyi güler.", "Of!"),
+        Line("Ulan bir taş, bir taş kalmıştı be!", by: "Kemal", argo: true),
+        Line("Küfrettirecek bu taşlar beni sonunda.", by: "Elif", argo: true),
+        Line("Böyle talihin içine tüküreyim.", by: "Murat", argo: true),
     ]
     static let ranOut = [
         Line("Taş da bitti, iyi mi? Sayın bakalım elinizi.", "Of!"), Line("Ortada taş kalmadı, herkes hesabını versin.", "Of!"),
@@ -71,5 +80,6 @@ enum OkeyLines {
     static let waiting = [
         Line("Hadi ustam, çay soğudu, ikinciyi söyledik.", "Hadi!"), Line("Sıra sende ha! Taşlar çiçek açtı beklemekten.", "Hadi ama!"),
         Line("Bu kadar düşünsem üniversiteyi bitirirdim.", "Hadi!"),
+        Line("At ulan şu taşı, ağaç olduk burada!", by: "Kemal", argo: true),
     ]
 }

@@ -18,12 +18,14 @@ macOS 13 veya üstü ve Xcode komut satırı araçları gerekir (`xcode-select -
 
 ## Web sürümü
 
-`web/` klasöründe Pişti'nin Three.js sürümü vardır:
+`web/` klasörü, HangiEasy'deki Ev Kıraathanesi'nin 3B istemcisidir (Three.js, TypeScript). Kurallar, botlar ve özel odalar sitenin sunucusunda çalışır (`hangieasy.com/kiraathane`).
 
 ```bash
 cd web
 npm install
-npm run build
+npm test         # ıstaka ve per testleri
+npm run build    # web/dist
+npm run site     # derler ve ../hangieasy.com/static/kiraathane klasörüne kopyalar
 ```
 
 ## Sesler

@@ -49,7 +49,7 @@ struct OkeyGameView: View {
             if game.showsSettings {
                 SettingsPanel(appearance: $game.appearance, volume: $game.volume, voices: $game.voices, showsCards: false,
                               playSample: game.playVolumeSample) { game.showsSettings = false }
-                    .frame(maxHeight: 390)
+                    .frame(maxHeight: 416)
                     .padding(18)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                     .transition(.move(edge: .trailing).combined(with: .opacity))

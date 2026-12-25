@@ -12,6 +12,9 @@ enum PistiLines {
         Line("Sen atmaya devam et, ben vurmaya devam edeyim!", by: "Kemal"),
         Line("Pişti! Kusura bakma canım, oyun bu.", by: "Elif"),
         Line("Yavaş yavaş geldim, pat diye vurdum!", by: "Murat"),
+        Line("Al ulan, al da gününü gör!", by: "Kemal", argo: true),
+        Line("Oh olsun, çatla şimdi!", by: "Elif", argo: true),
+        Line("Nah alırsın o kartı, pişti!", by: "Murat", argo: true),
     ]
     static let madeJackPisti = [
         Line("Vale vale üstüne! Yirmi puan, yaz oraya kocaman!", "Yirmi puan!"),
@@ -29,6 +32,10 @@ enum PistiLines {
         Line("Bir daha sana kâğıt atarsam iki olsun!", by: "Kemal"),
         Line("Aa, yok artık! Bunu da mı gördüm?", by: "Elif"),
         Line("Vay arkadaş, kırk yıllık emeğim gitti.", by: "Murat"),
+        Line("Hay ben böyle kâğıdın... tövbe tövbe!", by: "Kemal", argo: true),
+        Line("Ulan yine mi sen, ulan yine mi pişti!", by: "Kemal", argo: true),
+        Line("Ay ağzımı bozdurma şimdi bana!", by: "Elif", argo: true),
+        Line("Ulan bu yaşta küfrettirecek bana bu kâğıt.", by: "Murat", argo: true),
     ]
     static let watchedPisti = [
         Line("Vay be, ne vurdu! Çaylar devrilecek yahu.", "Vay be!"), Line("Eline sağlık, masa yerinden oynadı.", "Vay be!"),
@@ -49,6 +56,8 @@ enum PistiLines {
         Line("O yığına iki eldir göz koymuştum ben.", by: "Kemal"),
         Line("Ay içim gitti, ne güzel birikmişti.", by: "Elif"),
         Line("Koca yığın gitti, içime oturdu.", by: "Murat"),
+        Line("Ulan hepsini süpürdün be, doymaz mısın sen?", by: "Kemal", argo: true),
+        Line("Lan bir tane de bana bıraksaydın, insafsız.", by: "Murat", argo: true),
     ]
     static let handStart = [
         Line("Hadi hayırlısı, kâğıdın iyisi bana gelsin."), Line("İyi kar, iyi! Geçen el bütün valeler aynı kişiye gitti."),
@@ -65,6 +74,8 @@ enum PistiLines {
         Line("Sen düşünürken ben iki çay içtim.", by: "Kemal"),
         Line("Uyudun mu? Sıra sende, sıra sende!", by: "Elif"),
         Line("Acele etme evladım, ama sabah da oldu hani.", by: "Murat"),
+        Line("At ulan artık şu kâğıdı, kök saldık burada!", by: "Kemal", argo: true),
+        Line("At da gidelim evladım, sövdürme adamı.", by: "Murat", argo: true),
     ]
     static let wonHand = [
         Line("Bu el benim, afiyet olsun.", "Oh be!"), Line("Yavaş yavaş gidiyoruz, acele işe şeytan karışır.", "Oh be!"),
@@ -86,12 +97,14 @@ enum PistiLines {
         Line("Oyun bitti, çaylar sizden! Yanına da birer simit alırız.", "Hah hah!"), Line("Usta buradaymış, hesabı da kaybedenler ödesin!", "Hah hah!"),
         Line("Bugün bana kimse dayanamaz, var mı bir el daha?", "Hah hah!"),
         Line("Kalk kalk, sandalyeyi şampiyona bırak!", by: "Kemal"),
+        Line("Yendim ulan hepinizi, çay söyleyin bana!", by: "Kemal", argo: true),
     ]
     static let lostGame = [
         Line("Helal olsun, güzel oynadın, hakkını verelim.", "Helal olsun!"), Line("Rövanş isterim! Böyle kalkılmaz bu masadan.", "Tüh!"),
         Line("Tamam tamam, çaylar benden. Ama yarın görüşürüz.", "Tüh!"),
         Line("Helal sana, bugün kâğıt seni sevdi.", by: "Kemal"),
         Line("Masayı kapatmayın, hırs yaptım ben!", by: "Kemal"),
+        Line("Böyle oyunun ben taa... neyse, çocuk var.", by: "Kemal", argo: true),
     ]
 
     /// Yerden az kart alınca.

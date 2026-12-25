@@ -1,4 +1,4 @@
-Ev Kıraathanesi · Pişti (web)
+Ev Kıraathanesi (web)
 
 Three.js          MIT lisansı, https://threejs.org
 Yazı tipleri      Tinos, Playfair Display, Caveat; SIL Open Font License 1.1
