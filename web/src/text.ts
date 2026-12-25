@@ -4,6 +4,7 @@ import { PistiScore } from "./net";
 export const PHRASES = [
   "Hadi ustam, çay soğudu!", "Eline sağlık!", "Vay be!", "Tüh be!", "Yaz oraya, yaz!", "Helal olsun!",
   "Bu el benim.", "Ulan ne oynadın be!", "Hay ben böyle elin…", "Rövanş isterim!", "Çaylar benden!", "Eyvallah!",
+  "Ulan yine mi sen!", "At artık, ağaç olduk!", "Kapak olsun!", "Şansına tüküreyim!",
 ] as const;
 
 /** Arayüzdeki bütün yazılar tek yerde. */
@@ -29,12 +30,12 @@ export const T = {
   kantin: "Kantin", kantinHello: "Hoş geldin, ne içersin?", fromStove: "Çay ocağından", forTable: "Masana demirbaş", owned: "Masanda", coins: "marka",
   toKantin: "Kantine Uğra", prize: (n: number) => `Kazanana ${n} marka`, treatedBy: (name: string) => `${name} masaya çay söyledi!`,
   felt: "Masa Rengi", wood: "Masa Kenarı", pattern: "Kart Arkası Deseni", back: "Kart Arkası Rengi", face: "Kart Yüzü",
-  volume: "Ses", muted: "Kapalı", voices: "Botlar sesli konuşsun", argo: "Kahve argosu olsun", reset: "Görünümü Sıfırla",
+  volume: "Ses", muted: "Kapalı", voices: "Botlar sesli konuşsun", argo: "Kahve argosu olsun", kufur: "Küfür de olsun (18+)", reset: "Görünümü Sıfırla",
   rotate: "Masayı rahat görmek için telefonu yan çevir",
   offline: "Bağlantı koptu, yeniden bağlanıyor…", goHome: "Kıraathaneye Dön",
   noWebGL: "Bu oyun 3D grafik (WebGL) istiyor. Tarayıcında kapalı görünüyor; güncel bir tarayıcıyla deneyebilirsin.",
   noScript: "Bağlantı dosyası yüklenemedi. Sayfayı yenile; reklam engelleyicin varsa bu sayfada kapat.",
-  open: { seri: "Elini Aç", cift: "Çiftten Aç" }, lay: { seri: "Per İndir", cift: "Çift İndir" }, work: "İşle", giveBack: "Geri Koy (+101)", throw: "Taşı At",
+  open: { seri: "Elini Aç", cift: "Çiftten Aç" }, lay: { seri: "Per İndir", cift: "Çift İndir" }, work: "İşle", autoWork: "Oto İşle", giveBack: "Geri Koy (+101)", throw: "Taşı At",
   sortSeries: "Seri\nDiz", sortPairs: "Çift\nDiz",
   detail(s: PistiScore): string {
     const parts = [`${s.kart} kart${s.cok ? " +3" : ""}`];
@@ -57,7 +58,7 @@ export const CHOICES: Record<"pisti" | "okey", Choice[]> = {
   okey: [
     { key: "el", title: "Kaç el dönelim?", options: [3, 5, 7, 9, 11].map((n) => ({ value: n, title: `${n} El` })), detail: () => "Son elde cezası en az olan kazanır." },
     { key: "esli", title: "Tek mi, eşli mi?", options: [{ value: false, title: "Tekli" }, { value: true, title: "Eşli" }], detail: (v, seats) => (v ? `Karşındaki ${seats[2] ?? ""} eşin; cezalar Biz ve Onlar diye yazılır.` : "Herkes kendi hesabına.") },
-    { key: "yardim", title: "Yardım olsun mu?", options: [{ value: true, title: "Yardımlı" }, { value: false, title: "Yardımsız" }], detail: (v) => (v ? "Perler sayılır, işlek taşlar gösterilir, ıstaka dizilir." : "Hesap da dizmek de sizde, kimse uyarmaz.") },
+    { key: "yardim", title: "Yardım olsun mu?", options: [{ value: true, title: "Yardımlı" }, { value: false, title: "Yardımsız" }], detail: (v) => (v ? "Istaka dizilir, okey ters durur, işlekler tek düğmeyle işlenir." : "Hesap da dizmek de sizde. İki kez dokunduğun taş ters döner.") },
     { key: "katlama", title: "Katlama", options: [{ value: false, title: "Katlamasız" }, { value: true, title: "Katlamalı" }], detail: (v) => (v ? "Sonraki açan, son açılanın üstüne çıkmak zorunda." : "Baraj hep 101 ya da 5 çift.") },
   ],
 };

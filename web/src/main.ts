@@ -26,6 +26,7 @@ async function main(): Promise<void> {
   const talk = new TableTalk(sound, ui.bubble);
   talk.voicesOn = settings.voices;
   talk.argoOn = settings.argo;
+  talk.swearingOn = settings.kufur;
   ui.talk = talk;
 
   let game: Game | null = null;

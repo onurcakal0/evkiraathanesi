@@ -23,6 +23,8 @@ struct OkeyTableState {
     var melds: [TableMeld]
     /// Istakadan hafif kaldırılmış taşlar: oyuncunun seçtiği veya botun atmak üzere tuttuğu.
     var raised: Set<Tile> = []
+    /// Oyuncunun ıstakasında arkası dönük duran taşlar.
+    var flipped: Set<Tile> = []
 }
 
 enum TileTint { case none, meld, playable, okey }
@@ -286,6 +288,8 @@ final class OkeyScene {
         return faceUp ? lying : lying * simd_quatf(angle: .pi, axis: [0, 1, 0])
     }
 
+    private static func flipped(_ orientation: simd_quatf) -> simd_quatf { orientation * simd_quatf(angle: .pi, axis: [0, 1, 0]) }
+
     private func rackSlot(_ rack: Rack, row: Int, column: Int) -> Slot {
         let x = (Float(column) - Float(rack.columns - 1) / 2) * Self.pitch
         var up = Self.tileSize.y / 2, out: Float = 0
@@ -373,6 +377,7 @@ final class OkeyScene {
             for i in 0..<RackLayout.size {
                 guard let tile = state.racks[seat][i] else { continue }
                 var slot = rackSlot(racks[seat], row: i / RackLayout.columns, column: i % RackLayout.columns)
+                if seat == 0, state.flipped.contains(tile) { slot.orientation = Self.flipped(slot.orientation) }
                 if state.raised.contains(tile) { slot.position += racks[seat].scale * (0.16 * racks[seat].u + 0.2 * racks[seat].n) }
                 result.append((tile.id, slot))
             }
@@ -419,7 +424,7 @@ final class OkeyScene {
             case .none: color = .white
             case .meld: color = NSColor(srgbRed: 0.82, green: 1, blue: 0.80, alpha: 1)
             case .playable: color = NSColor(srgbRed: 0.80, green: 0.92, blue: 1, alpha: 1)
-            case .okey: color = NSColor(srgbRed: 1, green: 0.82, blue: 0.42, alpha: 1)
+            case .okey: color = NSColor(srgbRed: 1, green: 0.89, blue: 0.63, alpha: 1)
             }
             for material in tile.materials where material.multiply.contents as? NSColor != color {
                 material.multiply.contents = color
@@ -464,7 +469,7 @@ final class OkeyScene {
         return nil
     }
 
-    func drag(_ tile: Tile, along ray: Ray) {
+    func drag(_ tile: Tile, isFlipped: Bool, along ray: Ray) {
         draggedTile = tile
         let rack = racks[0]
         let plane = rack.base + rack.n * 0.55
@@ -472,7 +477,7 @@ final class OkeyScene {
         let node = tiles[tile.id].node
         node.removeAction(forKey: "move")
         node.simdPosition = hit
-        node.simdOrientation = rack.tileOrientation
+        node.simdOrientation = isFlipped ? Self.flipped(rack.tileOrientation) : rack.tileOrientation
         node.simdScale = simd_float3(repeating: 1)
     }
 

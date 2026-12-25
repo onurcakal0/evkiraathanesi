@@ -55,7 +55,7 @@ def jobs():
         for number, block in enumerate(re.finditer(r"static let (\w+)(?:: \[\[Line\]\])? = \[(.*?)\n    \]", source, re.S)):
             event, body = block[1], block[2]
             mood = MOOD.get(event, "")
-            for i, (line, owner) in enumerate(re.findall(r'Line\("([^"]+)"(?:, "[^"]*")?(?:, by: "(\w+)")?(?:, argo: true)?\)', body)):
+            for i, (line, owner) in enumerate(re.findall(r'Line\("([^"]+)"(?:, "[^"]*")?(?:, by: "(\w+)")?(?:, (?:argo|kufur): true)?\)', body)):
                 result.append((owner or PEOPLE[(i + number) % 3], line, f"{mood} {line}".strip()))
             for line in EXTRA.get(event, []):
                 result += [(person, line, f"{mood} {line}".strip()) for person in PEOPLE]

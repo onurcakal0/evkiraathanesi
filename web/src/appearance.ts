@@ -41,10 +41,12 @@ export interface Settings {
   voices: boolean;
   /** Rakipler kahve argosuyla konuşsun mu. */
   argo: boolean;
+  /** Açık küfür de etsinler mi. */
+  kufur: boolean;
 }
 
 export const DEFAULTS: Settings = {
-  felt: "green", wood: "walnut", pattern: "classic", back: "red", face: "classic", volume: 0.8, voices: true, argo: true,
+  felt: "green", wood: "walnut", pattern: "classic", back: "red", face: "classic", volume: 0.8, voices: true, argo: true, kufur: true,
 };
 
 export const find = <T extends Option>(options: readonly T[], id: string): T => options.find((o) => o.id === id) ?? options[0]!;

@@ -81,6 +81,11 @@ final class OkeyModel: ObservableObject {
     private var warnedMove: OkeyTarget?
     private var warnedTile: Tile?
 
+    /// Oyuncunun çift tıklayıp çevirdiği taşlar.
+    private var turned: Set<Tile> = []
+    private var lastTap: (tile: Tile, at: Date)?
+    @Published private(set) var isWorking = false
+
     private var gameTask: Task<Void, Never>?
     private var ambientTask: Task<Void, Never>?
     private var toastTask: Task<Void, Never>?
@@ -123,6 +128,20 @@ final class OkeyModel: ObservableObject {
         guard isAssisted, canPlay, myOpenKind != nil, let selected else { return nil }
         return OkeyBot.target(for: selected, engine.melds, engine.rules)
     }
+
+    /// Perlerin dışında kalan ve yerdeki bir pere uyan taş; okey elde kalır, son taş atmaya saklanır.
+    private var nextWork: (tile: Tile, meld: Int)? {
+        guard isAssisted, let kind = myOpenKind, rack.tiles.count > 1 else { return nil }
+        let rules = engine.rules, kept = Set((kind == .series ? seriesOnRack : pairsOnRack).flatMap(\.tiles))
+        for tile in rack.tiles.filter({ !kept.contains($0) && !rules.isOkey($0) }).sorted(by: { rules.value($0) > rules.value($1) }) {
+            if let meld = OkeyBot.target(for: tile, engine.melds, rules) { return (tile, meld) }
+        }
+        return nil
+    }
+    var canAutoWork: Bool { !isWorking && canPlay && nextWork != nil }
+
+    /// Taş ıstakada ters mi duruyor? Yardımlı oyunda okey kendiliğinden ters durur, her taş çift tıklamayla çevrilir.
+    private func isFlipped(_ tile: Tile) -> Bool { (isAssisted && engine.rules.isOkey(tile)) != turned.contains(tile) }
 
     func playVolumeSample() { sound.tileRow() }
 
@@ -207,6 +226,7 @@ final class OkeyModel: ObservableObject {
     private func deal() async throws {
         isDealing = true
         selected = nil
+        turned = []
         heldByBot = nil
         rack = RackLayout()
         botRacks = Array(repeating: RackLayout(), count: 4)
@@ -449,6 +469,20 @@ final class OkeyModel: ObservableObject {
         if attempt({ try engine.work(meld: meld, with: tile) }) { sound.tile() }
     }
 
+    /// İşlek taşların hepsini, büyükten küçüğe, teker teker işler.
+    func autoWork() {
+        guard canAutoWork else { return }
+        isWorking = true
+        selected = nil
+        Task {
+            defer { isWorking = false }
+            while canPlay, let next = nextWork {
+                work(next.tile, next.meld)
+                do { try await pause(0.3) } catch { return }
+            }
+        }
+    }
+
     func discardSelected() {
         if let selected { discard(selected) }
     }
@@ -594,7 +628,10 @@ final class OkeyModel: ObservableObject {
         switch target {
         case .rack(let slot):
             if let tile = rack[slot] {
-                selected = selected == tile ? nil : tile
+                let isDouble = lastTap.map { $0.tile == tile && Date().timeIntervalSince($0.at) < 0.35 } ?? false
+                lastTap = isDouble ? nil : (tile, Date())
+                if isDouble { turned.formSymmetricDifference([tile]) }
+                selected = isDouble || selected == tile ? nil : tile
                 sound.tile(volume: 0.3)
                 refresh()
             } else if let selected {
@@ -612,7 +649,7 @@ final class OkeyModel: ObservableObject {
 
     func drag(_ tile: Tile, along ray: Ray) {
         guard rack.slot(of: tile) != nil else { return }
-        table.drag(tile, along: ray)
+        table.drag(tile, isFlipped: isFlipped(tile), along: ray)
     }
 
     func drop(_ tile: Tile, at ray: Ray) {
@@ -632,7 +669,8 @@ final class OkeyModel: ObservableObject {
 
     private var tableState: OkeyTableState {
         OkeyTableState(stock: engine.stock, indicator: engine.indicator, racks: [rack] + botRacks[1...],
-                       discards: engine.discards, melds: engine.melds, raised: Set([selected, heldByBot].compactMap { $0 }))
+                       discards: engine.discards, melds: engine.melds, raised: Set([selected, heldByBot].compactMap { $0 }),
+                       flipped: Set(rack.tiles.filter(isFlipped)))
     }
 
     private func refresh(delays: [Int: TimeInterval] = [:]) {

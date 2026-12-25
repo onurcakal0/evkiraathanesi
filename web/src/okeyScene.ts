@@ -16,6 +16,8 @@ export interface TileTable {
   melds: (Meld & { owner: number })[];
   /** Istakadan hafif kaldırılmış taş. */
   raised: Tile | null;
+  /** Oyuncunun ıstakasında arkası dönük duran taşlar. */
+  flipped: Set<Tile>;
 }
 
 export type Target = { kind: "rack"; slot: number } | { kind: "meld"; index: number } | { kind: "stock" | "take" | "discard" | "yazboz" | "treat" };
@@ -23,7 +25,7 @@ export type Tint = "meld" | "playable" | "okey";
 
 const SIZE = { x: 0.68, y: 0.95, z: 0.22 };
 const PITCH = 0.7, TABLE_SCALE = 0.66, TIER_RISE = SIZE.y * 1.06, TIER_DEPTH = 0.34;
-const TINTS: Record<Tint, number> = { meld: 0xd1ffcc, playable: 0xccebff, okey: 0xffd16b };
+const TINTS: Record<Tint, number> = { meld: 0xd1ffcc, playable: 0xccebff, okey: 0xffe3a0 };
 const IDLE_SPOT = 0x739e6b, ACTIVE_SPOT = 0xffd64d;
 
 /** Bir ıstakanın yeri. */
@@ -158,7 +160,7 @@ export class OkeyScene extends Stage {
       this.tiles.push(mesh);
       this.scene.add(mesh);
     }
-    this.sync({ stock: this.tiles.map((_, i) => i), indicator: null, racks: RACKS.map(() => new Rack()), discards: [[], [], [], []], melds: [], raised: null }, { instant: true });
+    this.sync({ stock: this.tiles.map((_, i) => i), indicator: null, racks: RACKS.map(() => new Rack()), discards: [[], [], [], []], melds: [], raised: null, flipped: new Set() }, { instant: true });
   }
 
   configure(names: string[]): void {
@@ -239,6 +241,7 @@ export class OkeyScene extends Stage {
         const tile = table.racks[seat]!.slots[i]!;
         if (tile === null) continue;
         const slot = rack.slot(i);
+        if (seat === 0 && table.flipped.has(tile)) slot.q = rack.tile.clone().multiply(turnY(Math.PI));
         if (tile === table.raised) slot.p.addScaledVector(rack.up, 0.16 * rack.scale).addScaledVector(rack.out, 0.2 * rack.scale);
         result.set(tile, slot);
       }
@@ -327,12 +330,12 @@ export class OkeyScene extends Stage {
     return null;
   }
 
-  drag(tile: Tile, clientX: number, clientY: number): void {
+  drag(tile: Tile, isFlipped: boolean, clientX: number, clientY: number): void {
     const rack = RACKS[0]!, hit = new THREE.Vector3(), mesh = this.tiles[tile]!;
     const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(rack.out, rack.base.clone().addScaledVector(rack.out, 0.55));
     this.dragged = mesh;
     if (!this.aim(clientX, clientY).intersectPlane(plane, hit)) return;
-    this.place(mesh, { p: hit, q: rack.tile, s: 1 });
+    this.place(mesh, { p: hit, q: isFlipped ? rack.tile.clone().multiply(turnY(Math.PI)) : rack.tile, s: 1 });
   }
 
   /** Sürükleme biter; sonraki `sync` taşı yeni (veya eski) yerine götürür. */

@@ -22,6 +22,10 @@ export class OkeyGame extends Game<OkeyState> {
   /** Sunucunun cezası var diye uyardığı hamle; aynısı tekrarlanırsa yapılır. */
   private warned = "";
   private isSending = false;
+  /** Oyuncunun iki kez dokunup çevirdiği taşlar. */
+  private turned = new Set<Tile>();
+  private lastTap = { tile: -1, at: 0 };
+  isWorking = false;
   private press: { tile: Tile; x: number; y: number; isDrag: boolean } | null = null;
 
   constructor(d: Deps, private readonly scene: OkeyScene, first: OkeyState) {
@@ -49,6 +53,23 @@ export class OkeyGame extends Game<OkeyState> {
   get workTarget(): number | null {
     return this.isAssisted && this.canPlay && this.openKind && this.selected !== null ? this.rules.target(this.selected, this.table.melds) : null;
   }
+
+  /** Perlerin dışında kalan ve yerdeki bir pere uyan taş; okey elde kalır, son taş atmaya saklanır. */
+  private get nextWork(): { c: Tile; per: number } | null {
+    if (!this.isAssisted || !this.openKind || this.rack.tiles.length < 2) return null;
+    const kept = new Set((this.openKind === "seri" ? this.series : this.pairs).flatMap((m) => m.tiles));
+    const loose = this.rack.tiles.filter((t) => !kept.has(t) && !this.rules.isOkey(t)).sort((a, b) => this.rules.value(b) - this.rules.value(a));
+    for (const c of loose) {
+      const per = this.rules.target(c, this.table.melds);
+      if (per !== null) return { c, per };
+    }
+    return null;
+  }
+  get canAutoWork(): boolean { return !this.isWorking && this.canPlay && this.nextWork !== null; }
+
+  /** Taş ıstakada ters mi duruyor? Yardımlı oyunda okey kendiliğinden ters durur, her taş iki dokunuşla çevrilir. */
+  private isFlipped(tile: Tile): boolean { return (this.isAssisted && this.rules.isOkey(tile)) !== this.turned.has(tile); }
+  private get flipped(): Set<Tile> { return new Set(this.rack.tiles.filter((t) => this.isFlipped(t))); }
 
   get sheet(): Sheet {
     const m = this.state.m;
@@ -84,6 +105,24 @@ export class OkeyGame extends Game<OkeyState> {
   giveBack(): void { void this.move("geri"); }
   lay(kind: "seri" | "cift"): void { void this.move("ac", { perler: (kind === "seri" ? this.series : this.pairs).map((m) => m.tiles) }); }
   work(meld = this.workTarget): void { if (this.selected !== null && meld !== null) void this.move("isle", { c: this.selected, per: meld }); }
+  /** İşlek taşların hepsini, büyükten küçüğe, teker teker işler. */
+  async autoWork(): Promise<void> {
+    if (!this.canAutoWork) return;
+    this.isWorking = true;
+    this.selected = null;
+    this.d.changed();
+    const turn = this.state.m!.el_no;
+    for (let i = 0; i < 22; i++) {
+      // Önceki taşın masaya inmesi beklenir; sıra geçtiyse durulur.
+      for (let wait = 0; wait < 40 && !this.canPlay; wait++) await new Promise((r) => setTimeout(r, 50));
+      const next = this.canPlay && this.state.m!.el_no === turn ? this.nextWork : null;
+      if (!next || !(await this.move("isle", next)).tamam) break;
+      await new Promise((r) => setTimeout(r, 260));
+    }
+    this.isWorking = false;
+    this.d.changed();
+  }
+
   discard(tile = this.selected): void { if (tile !== null) void this.move("at", { c: tile }); }
 
   sort(kind: "seri" | "cift"): void {
@@ -114,7 +153,7 @@ export class OkeyGame extends Game<OkeyState> {
       if (!this.press.isDrag && Math.hypot(x - this.press.x, y - this.press.y) < 6) return true;
       if (this.rack.slotOf(this.press.tile) < 0) return false;
       this.press.isDrag = true;
-      this.scene.drag(this.press.tile, x, y);
+      this.scene.drag(this.press.tile, this.isFlipped(this.press.tile), x, y);
       return true;
     }
     const target = this.isDealing ? null : this.scene.pick(x, y);
@@ -141,7 +180,10 @@ export class OkeyGame extends Game<OkeyState> {
       case "rack": {
         const tile = this.rack.slots[target.slot]!;
         if (tile !== null) {
-          this.selected = this.selected === tile ? null : tile;
+          const now = performance.now(), isDouble = this.lastTap.tile === tile && now - this.lastTap.at < 350;
+          this.lastTap = { tile: isDouble ? -1 : tile, at: now };
+          if (isDouble && !this.turned.delete(tile)) this.turned.add(tile);
+          this.selected = isDouble || this.selected === tile ? null : tile;
           this.d.sound.tile(0.3);
           this.refresh();
         } else if (this.selected !== null) {
@@ -265,6 +307,7 @@ export class OkeyGame extends Game<OkeyState> {
     const { sound, talk } = this.d;
     this.isDealing = true;
     this.selected = null;
+    this.turned.clear();
     this.d.changed();
     this.scene.highlight(null, []);
     this.scene.setTints(new Map());
@@ -281,6 +324,7 @@ export class OkeyGame extends Game<OkeyState> {
     this.scene.sync({ ...this.table, stock: [...this.table.stock, ...[...order].reverse(), e.gosterge], indicator: null, racks: empty }, { duration: 0.45 });
     sound.tileRow(9);
     await sleep(0.75, signal);
+    this.table.flipped = this.flipped;
     this.scene.sync(this.table, { duration: 0.36, delays: new Map(order.map((t, i) => [t, 0.15 + i * 0.022])) });
     for (let i = 0; i < 4; i++) {
       sound.tileRow(6);
@@ -360,6 +404,7 @@ export class OkeyGame extends Game<OkeyState> {
     this.scene.endDrag();
     this.table = this.build(this.state.m);
     this.rules = new Rules(this.state.m?.gosterge ?? 0);
+    this.table.flipped = this.flipped;
     this.scene.sync(this.table, { instant: true });
     this.refresh();
     this.showSheet();
@@ -375,7 +420,7 @@ export class OkeyGame extends Game<OkeyState> {
       if (rack.tiles.length) rack.sync(hand); else rack.arrange([], hand);
       return rack;
     });
-    return { stock: free, indicator: m?.gosterge ?? null, racks, discards: (m?.atilan ?? [[], [], [], []]).map((d) => [...d]), melds: m ? melds(m) : [], raised: null };
+    return { stock: free, indicator: m?.gosterge ?? null, racks, discards: (m?.atilan ?? [[], [], [], []]).map((d) => [...d]), melds: m ? melds(m) : [], raised: null, flipped: new Set() };
   }
 
   /** Sayfa yenilense de ıstaka dizildiği gibi kalır. */
@@ -392,6 +437,7 @@ export class OkeyGame extends Game<OkeyState> {
     if (this.selected !== null && rack.slotOf(this.selected) < 0) this.selected = null;
     this.series = rack.series(this.rules);
     this.pairs = rack.pairs(this.rules);
+    this.table.flipped = this.flipped;
     const raised = this.table.raised;
     this.scene.sync(raised === null ? { ...this.table, raised: this.selected } : this.table);
     this.scene.setTints(this.tints);

@@ -17,11 +17,14 @@ final class TableTalk: ObservableObject {
         var speaker: String?
         /// Kahve argosu; ayarlardan kapatılabilir.
         var isArgo = false
-        init(_ text: String, _ voice: String? = nil, by speaker: String? = nil, argo: Bool = false) {
+        /// Açık küfür; ayrı bir ayarı vardır.
+        var isSwearing = false
+        init(_ text: String, _ voice: String? = nil, by speaker: String? = nil, argo: Bool = false, kufur: Bool = false) {
             self.text = text
             self.voice = voice
             self.speaker = speaker
             isArgo = argo
+            isSwearing = kufur
         }
     }
 
@@ -30,8 +33,12 @@ final class TableTalk: ObservableObject {
     var volume: Float = 0.8
 
     /// Ayarlar panelindeki anahtarla aynı kayıt; seçilmemişse açıktır.
-    static let argoKey = "argo"
-    private var isArgoOn: Bool { UserDefaults.standard.object(forKey: Self.argoKey) as? Bool ?? true }
+    static let argoKey = "argo", swearingKey = "kufur"
+
+    private func isAllowed(_ line: Line) -> Bool {
+        let isOn = { (key: String) in UserDefaults.standard.object(forKey: key) as? Bool ?? true }
+        return (!line.isArgo || isOn(Self.argoKey)) && (!line.isSwearing || isOn(Self.swearingKey))
+    }
 
     private let names: [Int: String]
     private let synthesizer = AVSpeechSynthesizer()
@@ -66,7 +73,7 @@ final class TableTalk: ObservableObject {
         if isIdle, Date().timeIntervalSince(lastSpoken) < 7 { return }
         conversation?.cancel()   // masada bir şey oldu, sohbet yarım kalır
         // Herkes önce kendi sesiyle kaydedilmiş laflarını kullanır.
-        let mine = lines.filter { ($0.speaker == nil || $0.speaker == name) && (isArgoOn || !$0.isArgo) }
+        let mine = lines.filter { ($0.speaker == nil || $0.speaker == name) && isAllowed($0) }
         let recorded = mine.filter { clip(for: $0, seat) != nil }
         guard let line = freshest(recorded.isEmpty ? mine : recorded) else { return }
         speakUp(seat, line, after: delay)
@@ -116,7 +123,7 @@ final class TableTalk: ObservableObject {
         let now = Date()
         guard now > busyUntil, now.timeIntervalSince(lastSpoken) > 6, bubbles.isEmpty else { return }
         let seated = Set(names.values)
-        let options = (dialogues + solo.map { [$0] }).filter { $0.allSatisfy { seated.contains($0.speaker ?? "") && (isArgoOn || !$0.isArgo) } }
+        let options = (dialogues + solo.map { [$0] }).filter { $0.allSatisfy { seated.contains($0.speaker ?? "") && isAllowed($0) } }
         // Karşılıklı konuşmalar azınlıkta kalmasın diye önce türü seçilir.
         let fresh = options.filter { !Self.recent.contains($0[0].text) }
         let wantsDialogue = Bool.random()

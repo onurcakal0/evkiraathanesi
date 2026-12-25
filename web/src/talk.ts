@@ -2,7 +2,7 @@ import data from "./generated/lines.json";
 import { Sound } from "./sound";
 
 /** `voices`: rakip adı → kayıt dosyası. `by` verilmişse lafı yalnızca o rakip söyler. */
-export interface Line { text: string; by?: string; argo?: boolean; voices: Partial<Record<string, string>> }
+export interface Line { text: string; by?: string; argo?: boolean; kufur?: boolean; voices: Partial<Record<string, string>> }
 type Lines<T> = { [K in keyof T]: Line[] };
 
 export const PISTI = data.pisti as Lines<typeof data.pisti>;
@@ -18,6 +18,8 @@ export class TableTalk {
   voicesOn = true;
   /** Kahve argosu söylensin mi. */
   argoOn = true;
+  /** Açık küfür; ayarlardan kapatılabilir. */
+  swearingOn = true;
   /** Koltuk → bot adı. */
   private bots = new Map<number, string>();
   /** Son söylenenler, eskiden yeniye; aynı laf hemen dönmesin. */
@@ -43,7 +45,8 @@ export class TableTalk {
     this.open.clear();
   }
 
-  private allowed(line: Line, name: string): boolean { return (!line.by || line.by === name) && (this.argoOn || !line.argo); }
+  private isClean(line: Line): boolean { return (this.argoOn || !line.argo) && (this.swearingOn || !line.kufur); }
+  private allowed(line: Line, name: string): boolean { return (!line.by || line.by === name) && this.isClean(line); }
 
   /** `chance` ihtimalle söyletir. Sıradan laflar (`idle`) masa yeni konuştuysa atlanır. */
   say(seat: number, lines: readonly Line[], { chance = 1, after = 0, idle = false } = {}): void {
@@ -104,7 +107,7 @@ export class TableTalk {
     const now = performance.now(), names = [...this.bots.values()];
     if (now < this.busyUntil || now - this.lastSpoken < 6000 || this.open.size) return;
     const options = [...dialogues, ...MUHABBET.solo.map((l) => [l])]
-      .filter((talk) => talk.every((l) => names.includes(l.by ?? "") && (this.argoOn || !l.argo)));
+      .filter((talk) => talk.every((l) => names.includes(l.by ?? "") && this.isClean(l)));
     // Karşılıklı konuşmalar azınlıkta kalmasın diye önce türü seçilir.
     const fresh = options.filter((o) => !this.recent.includes(o[0]!.text)), wantsDialogue = Math.random() < 0.5;
     const talk = pick(fresh.filter((o) => o.length > 1 === wantsDialogue)) ?? pick(fresh)

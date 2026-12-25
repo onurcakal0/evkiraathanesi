@@ -17,12 +17,12 @@ const dist = join(web, "dist");
 function prepareLines() {
   const clips = JSON.parse(readFileSync(join(root, "Resources/Voices/sesler.json"), "utf8"));
   const used = new Set();
-  const parse = (body) => [...body.matchAll(/Line\("([^"]+)"(?:, "[^"]*")?(?:, by: "(\w+)")?(, argo: true)?\)/g)].map(([, text, by, argo]) => {
+  const parse = (body) => [...body.matchAll(/Line\("([^"]+)"(?:, "[^"]*")?(?:, by: "(\w+)")?(?:, (argo|kufur): true)?\)/g)].map(([, text, by, tone]) => {
     const voices = {};
     for (const [person, files] of Object.entries(clips)) {
       if (files[text] && (!by || by === person)) used.add(voices[person] = files[text]);
     }
-    return { text, ...(by && { by }), ...(argo && { argo: true }), voices };
+    return { text, ...(by && { by }), ...(tone && { [tone]: true }), voices };
   });
   const read = (file) => {
     const source = readFileSync(join(root, "Sources", file), "utf8"), events = {};

@@ -237,7 +237,7 @@ export class UI {
       return;
     }
     const m = game.state.m, open = game.openKind, on = game.canPlay;
-    const parts = [open, on, game.canReturn, game.selected !== null, game.workTarget !== null, game.isAssisted, game.seriesPoints, game.pairs.length, m.baraj, m.cift_baraj, game.left];
+    const parts = [open, on, game.canReturn, game.selected !== null, game.workTarget !== null, game.canAutoWork, game.isAssisted, game.seriesPoints, game.pairs.length, m.baraj, m.cift_baraj, game.left];
     this.update("actions", JSON.stringify(parts), () => {
       const button = (key: string, title: string, isOn: boolean, run: () => void) => el("button", { className: "gold", key, disabled: !isOn, onclick: run }, title);
       const isReady = !open && (game.seriesPoints >= m.baraj || game.pairs.length >= m.cift_baraj);
@@ -246,7 +246,8 @@ export class UI {
           : [el("b", {}, `${game.seriesPoints}/${m.baraj}`), el("small", {}, `Çift ${game.pairs.length}/${m.cift_baraj}`)])),
         open !== "cift" && button("seri", open ? T.lay.seri : T.open.seri, on, () => game.lay("seri")),
         open !== "seri" && button("cift", open ? T.lay.cift : T.open.cift, on, () => game.lay("cift")),
-        game.isAssisted && open && button("isle", T.work, game.workTarget !== null, () => game.work()),
+        // Uyan bir taş seçiliyse yalnızca onu, seçili değilse işleklerin hepsini işler.
+        game.isAssisted && open && (game.workTarget !== null ? button("isle", T.work, true, () => game.work()) : button("isle", T.autoWork, game.canAutoWork, () => void game.autoWork())),
         game.canReturn && button("geri", T.giveBack, true, () => game.giveBack()),
         button("at", T.throw, on && game.selected !== null, () => game.discard()),
       ].filter((n) => n !== false && n !== null));
@@ -460,9 +461,9 @@ export class UI {
     const showLevel = () => { level.textContent = s.volume === 0 ? T.muted : `%${Math.round(s.volume * 100)}`; };
     volume.oninput = () => { s.volume = Number(volume.value) / 100; this.sound.setVolume(s.volume); showLevel(); };
     volume.onchange = () => { if (this.page.oyun === "okey") this.sound.tileRow(); else this.sound.play("collect"); saveSettings(s); };
-    const check = (key: "voices" | "argo", title: string) => {
+    const check = (key: "voices" | "argo" | "kufur", title: string) => {
       const box = el("input", { type: "checkbox", checked: s[key] });
-      box.onchange = () => { s[key] = box.checked; this.talk.voicesOn = s.voices; this.talk.argoOn = s.argo; saveSettings(s); };
+      box.onchange = () => { s[key] = box.checked; this.talk.voicesOn = s.voices; this.talk.argoOn = s.argo; this.talk.swearingOn = s.kufur; saveSettings(s); };
       return el("label", {}, box, title);
     };
     showLevel();
@@ -472,7 +473,7 @@ export class UI {
     const panel = el("section", { className: "panel" },
       el("div", { className: "panel-head" }, el("h2", {}, T.customize), el("button", { className: "gold", onclick: () => this.open(null) }, T.done)),
       section(T.felt, FELTS, "felt"), section(T.wood, WOODS, "wood"), ...cards,
-      el("fieldset", {}, el("legend", {}, T.volume, level), volume, check("voices", T.voices), check("argo", T.argo)),
+      el("fieldset", {}, el("legend", {}, T.volume, level), volume, check("voices", T.voices), check("argo", T.argo), check("kufur", T.kufur)),
       el("button", {
         className: "ghost",
         onclick: () => {

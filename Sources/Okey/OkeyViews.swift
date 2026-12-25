@@ -49,7 +49,7 @@ struct OkeyGameView: View {
             if game.showsSettings {
                 SettingsPanel(appearance: $game.appearance, volume: $game.volume, voices: $game.voices, showsCards: false,
                               playSample: game.playVolumeSample) { game.showsSettings = false }
-                    .frame(maxHeight: 416)
+                    .frame(maxHeight: 442)
                     .padding(18)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                     .transition(.move(edge: .trailing).combined(with: .opacity))
@@ -83,8 +83,8 @@ struct OkeySetup: View {
                     choice("Tek mi, eşli mi?", game.settings.isTeam ? "Karşındaki Kemal eşin; cezalar Biz ve Onlar diye yazılır."
                                                               : "Herkes kendi hesabına.",
                            [("Tekli", false), ("Eşli", true)], $game.settings.isTeam)
-                    choice("Yardım olsun mu?", game.settings.isAssisted ? "Perlerin sayılır, işlek taşlar gösterilir, ıstaka dizilir."
-                                                                    : "Hesap da dizmek de sende, kimse uyarmaz.",
+                    choice("Yardım olsun mu?", game.settings.isAssisted ? "Istaka dizilir, okey ters durur, işlekler tek düğmeyle işlenir."
+                                                                    : "Hesap da dizmek de sende. Çift tıkladığın taş ters döner.",
                            [("Yardımlı", true), ("Yardımsız", false)], $game.settings.isAssisted)
                     choice("Katlama", game.settings.isFolding ? "Sonraki açan, son açılanın üstüne çıkmak zorunda."
                                                               : "Baraj hep 101 ya da 5 çift.",
@@ -246,7 +246,12 @@ private struct OkeyActionBar: View {
                 action(game.myOpenKind == nil ? "Çiftten Aç" : "Çift İndir", isOn: game.canPlay) { game.layPairs() }
             }
             if game.isAssisted, game.myOpenKind != nil {
-                action("İşle", isOn: game.targetForSelected != nil) { game.workSelected() }
+                // Uyan bir taş seçiliyse yalnızca onu, seçili değilse işleklerin hepsini işler.
+                if game.targetForSelected != nil {
+                    action("İşle", isOn: true) { game.workSelected() }
+                } else {
+                    action("Oto İşle", isOn: game.canAutoWork) { game.autoWork() }
+                }
             }
             if game.canReturn {
                 action("Geri Koy (+101)", isOn: true) { game.returnDiscard() }
